@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2c0309" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Baccarat Fun" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>BACCARAT PLAY &amp; WIN — บาคาร่ามังกรทองเพื่อความบันเทิง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div id="gameViewport" class="game-viewport">
+    <!-- Luxury Imperial Hall Background -->
+    <div class="hall-backdrop" aria-hidden="true"></div>
+    <div class="hall-vignette" aria-hidden="true"></div>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Interactive Layer -->
+    <div class="stage-container">
+      <!-- Top HUD Bar -->
+      <header class="hud-top">
+        <div class="hud-left">
+          <div class="fun-pill" title="เกมจำลองเพื่อความบันเทิง ไม่มีระบบแลกเงินจริง">
+            <span class="pill-dot"></span>
+            <span>เพื่อความบันเทิงเท่านั้น • ชิปเล่นฟรี</span>
+          </div>
+          <div class="shoe-hud" title="จำนวนไพ่ที่เหลือในขอน (8 สำรับ)">
+            <span>ขอนไพ่</span>
+            <strong id="shoeCount">416/416</strong>
+            <button id="btnNewShoe" class="shuffle-hud-btn" type="button" title="สับไพ่ขอนใหม่พร้อมอนิเมชัน">🃏 สับไพ่</button>
+          </div>
+        </div>
+
+        <!-- Imperial Crown Title -->
+        <div class="royal-logo" aria-label="Baccarat Play and Win">
+          <svg class="crown-svg" viewBox="0 0 80 34" aria-hidden="true">
+            <defs>
+              <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8c9" />
+                <stop offset="50%" stop-color="#f3be48" />
+                <stop offset="100%" stop-color="#9e6510" />
+              </linearGradient>
+            </defs>
+            <path d="M8 29 L4 11 L22 19 L40 4 L58 19 L76 11 L72 29 Z" fill="url(#crownGrad)" stroke="#6e4107" stroke-width="2" />
+            <circle cx="4" cy="9" r="3" fill="#fff2a8" />
+            <circle cx="40" cy="3" r="3.5" fill="#fff2a8" />
+            <circle cx="76" cy="9" r="3" fill="#fff2a8" />
+            <rect x="8" y="28" width="64" height="4" rx="2" fill="#e5a934" />
+          </svg>
+          <div class="logo-main">BACCARAT</div>
+          <div class="logo-sub-row">
+            <span class="sub-line"></span>
+            <span class="logo-sub">PLAY &amp; WIN</span>
+            <span class="sub-line"></span>
+          </div>
+          <div class="logo-suits" aria-hidden="true">
+            <span class="suit-black">♠</span>
+            <span class="suit-red">♥</span>
+            <span class="suit-black">♣</span>
+            <span class="suit-red">♦</span>
+          </div>
+        </div>
+
+        <!-- Top-Right Action Icons (Exact Reference Match) -->
+        <div class="hud-right">
+          <button id="btnSound" class="round-gold-btn active" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์" aria-label="เปิดหรือปิดเสียง">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button id="btnSettings" class="round-gold-btn" type="button" title="ตั้งค่าและกติกา" aria-label="ตั้งค่าและกติกา">
+            <span>⚙</span>
+          </button>
+          <button id="btnFullscreen" class="round-gold-btn" type="button" title="โหมดเต็มหน้าจอ" aria-label="เต็มหน้าจอ">
+            <span id="fullscreenIcon">⛶</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Animated Dealer Section -->
+      <section class="dealer-stage" aria-label="ดีลเลอร์ประจำโต๊ะ">
+        <div class="dealer-aura" aria-hidden="true"></div>
+
+        <!-- Interactive Animated Live2D-Style WebGL Dealer Portrait -->
+        <button id="dealerWrap" class="dealer-wrap" type="button" title="คลิกคุยเล่นกับดีลเลอร์">
+          <canvas id="dealerCanvas" class="dealer-canvas" width="522" height="780" aria-label="สาวเจ้ามือประจำโต๊ะ"></canvas>
+          <img id="dealerFallbackImg" class="dealer-fallback-img hidden" src="assets/dealer-v2.png" alt="สาวเจ้ามือประจำโต๊ะ" />
+          <div class="dealer-sparkle s1" aria-hidden="true">✦</div>
+          <div class="dealer-sparkle s2" aria-hidden="true">✦</div>
+          <div class="dealer-sparkle s3" aria-hidden="true">✧</div>
+        </button>
+
+        <!-- Dealer Speech Bubble (Zero Text Truncation Guaranteed) -->
+        <div id="dealerBubble" class="dealer-bubble" role="status" aria-live="polite">
+          <div class="bubble-header">
+            <span class="dealer-name">ดีลเลอร์ ลิลลี่</span>
+            <span id="speakingWave" class="speaking-wave" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+            <span id="lineCounter" class="line-counter">1 / 247</span>
+          </div>
+          <p id="dealerSpeechText" class="dealer-speech-text"></p>
+        </div>
+      </section>
+
+      <!-- Curved Imperial Crimson & Gold 3D Baccarat Table -->
+      <main class="baccarat-table">
+        <!-- Left 3D Crystal Acrylic Shoe (Blue Deck) -->
+        <div id="shoeLeft" class="acrylic-shoe shoe-left" aria-hidden="true">
+          <svg class="shoe-svg" viewBox="0 0 150 96" fill="none">
+            <defs>
+              <linearGradient id="glassL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                <stop offset="45%" stop-color="#ffecc4" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f2be4a" stop-opacity="0.42"/>
+              </linearGradient>
+              <linearGradient id="blueCardL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3f8bff"/>
+                <stop offset="100%" stop-color="#0b2878"/>
+              </linearGradient>
+              <linearGradient id="brassL" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4b8"/>
+                <stop offset="50%" stop-color="#d49526"/>
+                <stop offset="100%" stop-color="#6b3e06"/>
+              </linearGradient>
+            </defs>
+            <!-- Shadow -->
+            <ellipse cx="76" cy="84" rx="64" ry="9" fill="#000" fill-opacity="0.55"/>
+            <!-- Back acrylic wall -->
+            <polygon points="18,14 106,8 138,66 44,78" fill="url(#glassL)" stroke="#ffe5a3" stroke-opacity="0.7" stroke-width="1.5"/>
+            <!-- Stacked card edges depth -->
+            <polygon points="28,26 98,20 124,62 52,70" fill="#e9dec9" stroke="#bfa985" stroke-width="1"/>
+            <polygon points="27,21 97,15 123,57 51,65" fill="#f7f1e3"/>
+            <!-- Top blue card back -->
+            <polygon points="26,16 96,10 122,52 50,60" fill="url(#blueCardL)" stroke="#fffaf0" stroke-width="2.2"/>
+            <polygon points="34,20 90,15 112,48 55,55" fill="none" stroke="#ffd878" stroke-opacity="0.75" stroke-width="1.2"/>
+            <!-- Brass roller -->
+            <rect x="34" y="65" width="76" height="6" rx="3" transform="rotate(-7 34 65)" fill="url(#brassL)"/>
+            <!-- Front crystal pane specular highlight -->
+            <polygon points="12,24 44,78 138,66 106,8 118,14 142,68 42,83 8,28" fill="url(#glassL)" stroke="#fff4cc" stroke-opacity="0.85" stroke-width="1.2"/>
+            <line x1="22" y1="22" x2="48" y2="72" stroke="#fff" stroke-opacity="0.65" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- Right 3D Crystal Acrylic Shoe (Red Deck) -->
+        <div id="shoeRight" class="acrylic-shoe shoe-right" aria-hidden="true">
+          <svg class="shoe-svg" viewBox="0 0 150 96" fill="none">
+            <defs>
+              <linearGradient id="glassR" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                <stop offset="45%" stop-color="#ffecc4" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#f2be4a" stop-opacity="0.42"/>
+              </linearGradient>
+              <linearGradient id="redCardR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f23548"/>
+                <stop offset="100%" stop-color="#6b0612"/>
+              </linearGradient>
+              <linearGradient id="brassR" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff4b8"/>
+                <stop offset="50%" stop-color="#d49526"/>
+                <stop offset="100%" stop-color="#6b3e06"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="74" cy="84" rx="64" ry="9" fill="#000" fill-opacity="0.55"/>
+            <polygon points="132,14 44,8 12,66 106,78" fill="url(#glassR)" stroke="#ffe5a3" stroke-opacity="0.7" stroke-width="1.5"/>
+            <polygon points="122,26 52,20 26,62 98,70" fill="#e9dec9" stroke="#bfa985" stroke-width="1"/>
+            <polygon points="123,21 53,15 27,57 99,65" fill="#f7f1e3"/>
+            <polygon points="124,16 54,10 28,52 100,60" fill="url(#redCardR)" stroke="#fffaf0" stroke-width="2.2"/>
+            <polygon points="116,20 60,15 38,48 95,55" fill="none" stroke="#ffd878" stroke-opacity="0.75" stroke-width="1.2"/>
+            <rect x="40" y="61" width="76" height="6" rx="3" transform="rotate(7 40 61)" fill="url(#brassR)"/>
+            <polygon points="138,24 106,78 12,66 44,8 32,14 8,68 108,83 142,28" fill="url(#glassR)" stroke="#fff4cc" stroke-opacity="0.85" stroke-width="1.2"/>
+            <line x1="128" y1="22" x2="102" y2="72" stroke="#fff" stroke-opacity="0.65" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- 3D Riffle & Bridge Shuffle Caption Banner -->
+        <div id="shuffleStage" class="shuffle-stage hidden" aria-hidden="true">
+          <div id="shuffleDeckContainer" class="shuffle-deck-container"></div>
+          <div id="shuffleBannerText" class="shuffle-banner">กำลังสับไพ่ 8 สำรับ...</div>
+        </div>
+
+        <!-- AAA Royal Oval Marble & Gold Crown 3D Baccarat Table -->
+        <div class="table-3d-shell">
+          <img class="table-3d-art" src="assets/table-royal.png?v=7" alt="" aria-hidden="true" />
+          <div class="crimson-felt-overlay">
+            <!-- Upper Felt: PLAYER vs BANKER Card Zones -->
+            <section class="felt-upper" aria-label="พื้นที่แจกไพ่">
+              <!-- Player Side -->
+              <div id="playerHandBox" class="felt-hand player-hand">
+                <div class="felt-hand-title">
+                  <span class="title-en player-en">PLAYER</span>
+                  <span class="title-th">ผู้เล่น</span>
+                  <span id="playerScoreBadge" class="felt-score">–</span>
+                </div>
+                <div id="playerCards" class="cards-tray">
+                  <div class="card-slot" data-slot="0"></div>
+                  <div class="card-slot" data-slot="1"></div>
+                  <div class="card-slot third-slot" data-slot="2"></div>
+                </div>
+              </div>
+
+              <!-- Ornate Gold Center Divider + Result Overlay -->
+              <div class="felt-divider">
+                <div class="gold-vertical-bar">
+                  <span class="divider-gem" aria-hidden="true">◆</span>
+                </div>
+                <div id="resultBanner" class="result-banner hidden" role="status" aria-live="polite">
+                  <div id="resultNatural" class="result-natural hidden">ป๊อก 9!</div>
+                  <div id="resultTitle" class="result-title">PLAYER ชนะ!</div>
+                  <div id="resultSub" class="result-sub">9 แต้ม : 4 แต้ม</div>
+                  <div id="resultPayout" class="result-payout">+1,000 ชิป</div>
+                </div>
+              </div>
+
+              <!-- Banker Side -->
+              <div id="bankerHandBox" class="felt-hand banker-hand">
+                <div class="felt-hand-title">
+                  <span id="bankerScoreBadge" class="felt-score">–</span>
+                  <span class="title-en banker-en">BANKER</span>
+                  <span class="title-th">เจ้ามือ</span>
+                </div>
+                <div id="bankerCards" class="cards-tray banker-tray">
+                  <div class="card-slot" data-slot="0"></div>
+                  <div class="card-slot" data-slot="1"></div>
+                  <div class="card-slot third-slot" data-slot="2"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Lower Felt: Curved 3D Perspective Inlaid Fan Betting Zones -->
+            <section class="betting-arc-stage" aria-label="ช่องวางชิปเดิมพันจำลอง">
+              <div class="betting-arc">
+                <button class="arc-zone zone-ppair" data-bet="playerPair" type="button">
+                  <span class="arc-en">PLAYER PAIR</span>
+                  <span class="arc-th">คู่ผู้เล่น</span>
+                  <span class="arc-odds">1 : 11</span>
+                  <div class="zone-chip-anchor" id="chips-playerPair"></div>
+                </button>
+
+                <button class="arc-zone zone-player" data-bet="player" type="button">
+                  <span class="arc-en">PLAYER</span>
+                  <span class="arc-th">ผู้เล่น</span>
+                  <span class="arc-odds">1 : 1</span>
+                  <div class="zone-chip-anchor" id="chips-player"></div>
+                </button>
+
+                <button class="arc-zone zone-tie" data-bet="tie" type="button">
+                  <span class="arc-en">TIE</span>
+                  <span class="arc-th">เสมอ</span>
+                  <span class="arc-odds">1 : 8</span>
+                  <div class="zone-chip-anchor" id="chips-tie"></div>
+                </button>
+
+                <button class="arc-zone zone-banker" data-bet="banker" type="button">
+                  <span class="arc-en">BANKER</span>
+                  <span class="arc-th">เจ้ามือ</span>
+                  <span id="bankerOddsLabel" class="arc-odds">1 : 1</span>
+                  <div class="zone-chip-anchor" id="chips-banker"></div>
+                </button>
+
+                <button class="arc-zone zone-bpair" data-bet="bankerPair" type="button">
+                  <span class="arc-en">BANKER PAIR</span>
+                  <span class="arc-th">คู่เจ้ามือ</span>
+                  <span class="arc-odds">1 : 11</span>
+                  <div class="zone-chip-anchor" id="chips-bankerPair"></div>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- AAA 3D Sculpted VIP Electronic Roadmap Console -->
+      <section class="roadmap-bar" aria-label="ตารางเค้าไพ่และสถิติ 3 มิติ">
+        <div class="roadmap-3d-frame">
+          <div class="roadmap-glass-sheen" aria-hidden="true"></div>
+
+          <div class="roadmap-boards">
+            <!-- Panel 1: 3D Bead Plate -->
+            <div class="road-panel panel-bead">
+              <div class="panel-bezel-label">
+                <span class="bezel-dot"></span>
+                <span>BEAD PLATE • เค้าไพ่ลูกปัด</span>
+              </div>
+              <div class="glass-screen">
+                <div id="beadPlate" class="grid-scroll bead-grid"></div>
+              </div>
+            </div>
+
+            <!-- Panel 2: 3D Big Road -->
+            <div class="road-panel panel-big">
+              <div class="panel-bezel-label">
+                <span class="bezel-dot"></span>
+                <span>BIG ROAD • เค้าไพ่หลัก</span>
+              </div>
+              <div class="glass-screen">
+                <div id="bigRoad" class="grid-scroll bigroad-grid"></div>
+              </div>
+            </div>
+
+            <!-- Panel 3: 3D Derived Roads (Big Eye / Small / Cockroach) -->
+            <div class="road-panel panel-derived">
+              <div class="panel-bezel-label">
+                <span class="bezel-dot"></span>
+                <span>DERIVED ROADS • เค้าไพ่รอง</span>
+              </div>
+              <div class="glass-screen derived-screen">
+                <div class="derived-stack">
+                  <div id="bigEyeRoad" class="grid-scroll derived-grid derived-top"></div>
+                  <div class="derived-bottom-row">
+                    <div id="smallRoad" class="grid-scroll derived-grid"></div>
+                    <div id="cockroachRoad" class="grid-scroll derived-grid"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Far-Right 3D Recessed Stats & Next-Road Predictor -->
+          <div class="roadmap-stats">
+            <div class="stats-title-bar">STATISTICS</div>
+            <div class="stat-row">
+              <span class="stat-orb p">P</span>
+              <span class="stat-name">ผู้เล่น</span>
+              <strong id="statP" class="stat-val p">0</strong>
+            </div>
+            <div class="stat-row">
+              <span class="stat-orb b">B</span>
+              <span class="stat-name">เจ้ามือ</span>
+              <strong id="statB" class="stat-val b">0</strong>
+            </div>
+            <div class="stat-row">
+              <span class="stat-orb t">T</span>
+              <span class="stat-name">เสมอ</span>
+              <strong id="statT" class="stat-val t">0</strong>
+            </div>
+            <div class="stat-row total-row">
+              <span class="stat-total-label">รวมทั้งหมด</span>
+              <strong id="statTotal" class="stat-total-val">0</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AAA 3D Sculpted Mahogany & 24K Gold Casino Control Console -->
+      <footer class="control-dock" aria-label="แผงควบคุมชิปและเริ่มเกม 3 มิติ">
+        <div class="dock-gold-rail" aria-hidden="true"></div>
+
+        <!-- 3D Recessed Vault Balance Module -->
+        <div class="balance-box">
+          <div class="coin-3d-wrap" aria-hidden="true">
+            <div class="gold-coin-emblem">$</div>
+          </div>
+          <div class="balance-meta">
+            <div class="balance-top-line">
+              <span class="balance-title">ยอดชิปคงเหลือ</span>
+              <button id="btnRefill" class="inline-refill-btn" type="button" title="รับชิปเล่นฟรีเพิ่ม +10,000">+ เติมฟรี</button>
+            </div>
+            <div id="balanceAmount" class="balance-number">10,000.00</div>
+          </div>
+        </div>
+
+        <!-- 3D Mechanical Beveled Console Action Keys -->
+        <div class="dock-actions">
+          <button id="btnClear" class="dock-btn btn-cancel" type="button" disabled title="ยกเลิกชิปที่วางไว้ (C)">
+            <span class="dock-btn-cap">
+              <span class="dock-btn-icon">↩</span>
+              <span class="dock-btn-label">ยกเลิก</span>
+            </span>
+          </button>
+          <button id="btnRebet" class="dock-btn btn-rebet" type="button" disabled title="วางชิปซ้ำรอบที่แล้ว (R)">
+            <span class="dock-btn-cap">
+              <span class="dock-btn-icon">↻</span>
+              <span class="dock-btn-label">เดิมพันซ้ำ</span>
+            </span>
+          </button>
+          <button id="btnDouble" class="dock-btn btn-double" type="button" disabled title="เพิ่มชิปเป็น 2 เท่า">
+            <span class="dock-btn-cap">
+              <span class="dock-btn-icon">×2</span>
+              <span class="dock-btn-label">คูณสอง</span>
+            </span>
+          </button>
+          <button id="btnDockShuffle" class="dock-btn btn-shuffle" type="button" title="สับไพ่โชว์ลีลาและเริ่มขอนใหม่ (S)">
+            <span class="dock-btn-cap">
+              <span class="dock-btn-icon">🃏</span>
+              <span class="dock-btn-label">สับไพ่</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- 3D Recessed Velvet Tray with Layered 3D Casino Clay Chips -->
+        <div class="chip-tray-3d">
+          <div class="chip-rack" role="radiogroup" aria-label="เลือกมูลค่าชิป">
+            <button class="poker-chip chip-10" data-value="10" type="button" aria-label="ชิป 10">
+              <span class="chip-body">
+                <span class="chip-inner">10</span>
+              </span>
+            </button>
+            <button class="poker-chip chip-50" data-value="50" type="button" aria-label="ชิป 50">
+              <span class="chip-body">
+                <span class="chip-inner">50</span>
+              </span>
+            </button>
+            <button class="poker-chip chip-100 selected" data-value="100" type="button" aria-label="ชิป 100">
+              <span class="chip-body">
+                <span class="chip-inner">100</span>
+              </span>
+            </button>
+            <button class="poker-chip chip-500" data-value="500" type="button" aria-label="ชิป 500">
+              <span class="chip-body">
+                <span class="chip-inner">500</span>
+              </span>
+            </button>
+            <button class="poker-chip chip-1000" data-value="1000" type="button" aria-label="ชิป 1,000">
+              <span class="chip-body">
+                <span class="chip-inner">1K</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Jewel-Cast Golden Hero Trigger Button -->
+        <button id="btnDeal" class="deal-cta" type="button" title="กดเพื่อแจกไพ่ (Space / Enter)">
+          <span class="deal-cta-bezel">
+            <span class="deal-play-icon" aria-hidden="true">▶</span>
+            <span class="deal-cta-texts">
+              <span id="dealBtnLabel" class="deal-cta-main">เริ่มเดิมพัน</span>
+              <span id="totalBetPill" class="deal-cta-sub">กดเพื่อดูไพ่ฟรี</span>
+            </span>
+          </span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Full-Viewport 3D GPU WebGL Card Shuffle Canvas -->
+  <canvas id="shuffle3dCanvas" class="shuffle-3d-canvas hidden" aria-hidden="true"></canvas>
+
+  <!-- Flying Animations Layer -->
+  <div id="flyingLayer" class="flying-layer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Settings & Rules Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">ตั้งค่า &amp; กติกาบาคาร่า</h2>
+        <button id="btnCloseSettings" class="modal-close" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="disclaimer-box">
+          เกมนี้สร้างเพื่อความบันเทิงเท่านั้น ใช้ชิปจำลองเล่นฟรี 100% ไม่มีระบบฝาก-ถอน หรือแลกเปลี่ยนเป็นเงินจริง
+        </p>
+
+        <div class="settings-grid">
+          <div class="setting-item">
+            <div>
+              <strong>ความเร็วการแจกไพ่</strong>
+              <div class="setting-desc">สลับระหว่างจังหวะลุ้นปกติ หรือแจกไวแบบเทอร์โบ</div>
+            </div>
+            <button id="btnToggleTurbo" class="toggle-pill" type="button">ปกติ</button>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>กติกาจ่ายฝั่งเจ้ามือ (Banker)</strong>
+              <div class="setting-desc">ไม่มีค่าคอม 1:1 (เจ้ามือ 6 แต้มจ่ายครึ่ง) หรือ คลาสสิก 0.95:1</div>
+            </div>
+            <button id="btnToggleCommission" class="toggle-pill active" type="button">1:1 (ไม่มีค่าคอม)</button>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>เติมชิปเล่นฟรี (+10,000)</strong>
+              <div class="setting-desc">กดรับชิปจำลองเพิ่มได้ไม่จำกัดตลอดเวลา</div>
+            </div>
+            <button id="btnModalRefill" class="gold-action-btn" type="button">+ เติมชิปฟรี</button>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>สับไพ่ขอนใหม่ (8 สำรับ)</strong>
+              <div class="setting-desc">รีเซ็ตขอนไพ่ 416 ใบและล้างตารางเค้าไพ่ทั้งหมด</div>
+            </div>
+            <button id="btnModalNewShoe" class="outline-action-btn" type="button">สับขอนใหม่</button>
+          </div>
+        </div>
+
+        <hr class="modal-sep" />
+
+        <h3>กติกาการนับแต้มและจั่วไพ่ใบที่ 3 (Punto Banco)</h3>
+        <ul>
+          <li><strong>A</strong> = 1 แต้ม | <strong>2–9</strong> = แต้มตามหน้าไพ่ | <strong>10, J, Q, K</strong> = 0 แต้ม (นับเฉพาะหลักหน่วย)</li>
+          <li><strong>ป๊อก 8 / ป๊อก 9 (Natural):</strong> หากสองใบแรกฝั่งใดได้ 8 หรือ 9 แต้ม จะตัดสินผลทันทีโดยไม่จั่วเพิ่ม</li>
+          <li><strong>ผู้เล่น (Player):</strong> 0–5 แต้มจั่วใบที่ 3 | 6–7 แต้มอยู่</li>
+          <li><strong>เจ้ามือ (Banker):</strong> จั่วอัตโนมัติตามกติกาสากล Punto Banco โดยอิงจากแต้มไพ่ใบที่ 3 ของผู้เล่น</li>
+          <li><strong>คีย์ลัด:</strong> <kbd>Space</kbd> / <kbd>Enter</kbd> แจกไพ่ • <kbd>R</kbd> เดิมพันซ้ำ • <kbd>C</kbd> ยกเลิกชิป • คลิกขวาบนช่องเพื่อถอนทีละเหรียญ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js?v=9"></script>
+  <script src="dealer-lines.js?v=9"></script>
+  <script src="dealer-rig.js?v=9"></script>
+  <script src="shuffle-3d.js?v=9"></script>
+  <script src="baccarat.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

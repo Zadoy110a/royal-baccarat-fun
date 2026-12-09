@@ -1,0 +1,19 @@
+{
+  "name": "Royal Dragon Baccarat — เพื่อความบันเทิง",
+  "short_name": "Baccarat Fun",
+  "description": "เกมบาคาร่า 3 มิติเพื่อความบันเทิง ชิปเล่นฟรี ไม่มีระบบแลกเงินจริง",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120206",
+  "theme_color": "#2c0309",
+  "icons": [
+    {
+      "src": "assets/dealer-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
+

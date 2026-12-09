@@ -1,0 +1,9 @@
+# Unused older draft assets
+assets/dealer.jpg
+assets/table-3d.png
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
